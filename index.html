@@ -215,6 +215,7 @@ input[type=range].unset::-moz-range-thumb{background:var(--ink3);border-color:#2
 .grp{margin:0 0 clamp(8px,2.2dvh,22px)}
 .grp h3{font-size:clamp(13.5px,1.9dvh,15px);font-weight:600;margin:0 0 7px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips[data-f=age]{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chips[data-f=age] .chip{width:100%;justify-content:center;height:clamp(44px,6.4dvh,54px);font-size:clamp(14px,2.1dvh,16px)}
 .chip{height:clamp(35px,5.2dvh,44px);padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.025);font-size:clamp(13px,1.85dvh,14.5px);white-space:nowrap}
 .chip.sel{background:var(--gold);border-color:var(--gold);color:var(--dark);font-weight:600}
 .ta{position:relative}
@@ -396,12 +397,11 @@ select{height:38px;border-radius:10px;border:1px solid var(--line2);background:v
     <div class="bar"><button class="ib" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b>صوت المدرج</b>الخطوة ٤ من ٤</div></div>
     <div class="kick">الخطوة الأخيرة</div>
     <h2 class="h1" id="t-pf">خطوة أخيرة لإصدار بطاقتك</h2>
-    <p class="sub">تُستخدم هذه المعلومات لقراءة النتائج حسب الفئات فقط.</p>
+    <p class="sub">تُستخدم لقراءة النتائج حسب الفئة العمرية فقط.</p>
   </div>
   <div class="panel">
     <div class="body">
       <div class="grp"><h3>الفئة العمرية</h3><div class="chips" data-f="age" role="radiogroup" aria-label="الفئة العمرية"></div></div>
-      <div class="grp"><h3>الجنس</h3><div class="chips" data-f="gender" role="radiogroup" aria-label="الجنس"></div></div>
       <p class="priv">لا نطلب اسماً أو رقم هاتف أو بريداً إلكترونياً. تُحفظ الإجابات دون أي بيانات تدل على صاحبها، وتُعرض النتائج مجمّعة فقط.</p>
       <div class="inl" id="perr" role="alert"></div>
     </div>
@@ -495,10 +495,10 @@ const Q=[
  {id:"q9",k:"أولويات التطوير",type:"multi",t:"ما الأولويات الأهم لتطوير دوري أدنوك للمحترفين؟",all:"جميع الأولويات",
   o:{a:["تعزيز التسويق والحضور الإعلامي","التسويق والإعلام"],b:["زيادة فرص اللاعب المواطن","فرص اللاعب المواطن"],c:["استقطاب لاعبين عالميين","لاعبون عالميون"],d:["تطوير الملاعب والمرافق","الملاعب والمرافق"]}},
  {id:"q10",k:"توقع البطل",type:"club",t:"من تتوقع أن يتوّج بلقب الدوري هذا الموسم؟"}];
-const PROFILE={age:[["u18","أقل من 18"],["18-24","18 إلى 24"],["25-34","25 إلى 34"],["35-44","35 إلى 44"],["45+","45 فأكثر"]],
+const PROFILE={age:[["u18","أقل من 18"],["18-24","18 إلى 24"],["25-34","25 إلى 34"],["35+","35 فأكثر"]],
  gender:[["m","ذكر"],["f","أنثى"]],
  role:[["fan","مشجع"],["media","إعلامي أو محلل أو صانع محتوى"],["player","لاعب أو مدرب (حالي أو سابق)"],["official","حكم أو إداري رياضي"]]};
-const SHORT={age:{u18:"أقل من 18","18-24":"18–24","25-34":"25–34","35-44":"35–44","45+":"45+"},gender:{m:"ذكور",f:"إناث"},role:{fan:"مشجعون",media:"إعلاميون",player:"لاعبون",official:"حكام وإداريون"}};
+const SHORT={age:{u18:"دون 18","18-24":"18–24","25-34":"25–34","35+":"35+"},gender:{m:"ذكور",f:"إناث"},role:{fan:"مشجعون",media:"إعلاميون",player:"لاعبون",official:"حكام وإداريون"}};
 const RCAP=["","ضعيف جداً","ضعيف جداً","ضعيف","دون المتوسط","متوسط","مقبول","جيد","جيد جداً","ممتاز","استثنائي"];
 const SCAP=["","غير راضٍ إطلاقاً","غير راضٍ","محايد","راضٍ","راضٍ جداً"];
 
@@ -533,8 +533,8 @@ function demo(fn,a){return new Promise(ok=>setTimeout(()=>{
   if(fn==="sout_window"){const o=new Date(CONFIG.OPENS);return ok({opens:CONFIG.OPENS,closes:CONFIG.CLOSES,now:new Date(+o+2*36e5).toISOString(),count:T})}
   if(fn==="sout_submit") return ok({ok:true,number:T+1});
   if(fn==="sout_results"){const n=a.p_seg==="all"?T:(["kalba","hatta"].includes(a.p_val)?18:92+(a.p_val||"").length*9);return ok({...demoAgg(a.p_seg+a.p_val,n),total:T,updated:now.toISOString()})}
-  if(fn==="sout_crosstab"){const V={age:["u18","18-24","25-34","35-44","45+"],gender:["m","f"],role:["fan","media","player","official"]}[a.p_dim],N=[22,310,520,280,152,1010,274,940,190,128,26];
-    return ok({total:T,updated:now.toISOString(),groups:V.map((g,j)=>({g,...demoAgg(g,N[j+(a.p_dim==="gender"?5:a.p_dim==="role"?7:0)])}))})}
+  if(fn==="sout_crosstab"){const V={age:["u18","18-24","25-34","35+"],gender:["m","f"],role:["fan","media","player","official"]}[a.p_dim],N=[22,310,520,432,1010,274,940,190,128,26];
+    return ok({total:T,updated:now.toISOString(),groups:V.map((g,j)=>({g,...demoAgg(g,N[j+(a.p_dim==="gender"?4:a.p_dim==="role"?6:0)])}))})}
 },180))}
 const cache={};
 async function res(seg="all",val=null,force){const k=seg+":"+val;if(cache[k]&&!force)return cache[k];try{cache[k]=await rpc("sout_results",{p_seg:seg,p_val:val})}catch(e){cache[k]=null}return cache[k]}
@@ -705,12 +705,12 @@ function renderProfile(){document.querySelectorAll(".chips").forEach(box=>{const
   box.innerHTML=PROFILE[f].map(([k,t])=>`<button class="chip${S.p[f]===k?" sel":""}" role="radio" aria-checked="${S.p[f]===k}" data-k="${k}">${t}</button>`).join("");
   box.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tap();S.p[f]=b.dataset.k;save();$("#perr").textContent="";renderProfile()}})}
 $("#sub").onclick=async()=>{
-  const miss=["age","gender"].filter(k=>!S.p[k]);
-  if(miss.length){$("#perr").textContent="يرجى اختيار "+miss.map(k=>({age:"الفئة العمرية",gender:"الجنس"})[k]).join(" و");return}
+  const miss=["age"].filter(k=>!S.p[k]);
+  if(miss.length){$("#perr").textContent="يرجى اختيار "+miss.map(k=>({age:"الفئة العمرية"})[k]).join(" و");return}
   const ans={};Q.forEach(q=>ans[q.id]=q.type==="multi"?arr(S.a[q.id]):S.a[q.id]);if(S.club==="none")ans.q8=0;
   const b=$("#sub");b.setAttribute("aria-busy","true");b.textContent="جارٍ الإرسال…";
   try{
-    const r=await rpc("sout_submit",{p_device:DEV,p_club:S.club,p_answers:ans,p_age:S.p.age,p_gender:S.p.gender,p_role:"fan",p_suggestion:(S.sug||"").trim().slice(0,200)||null});
+    const r=await rpc("sout_submit",{p_device:DEV,p_club:S.club,p_answers:ans,p_age:S.p.age,p_gender:null,p_role:"fan",p_suggestion:(S.sug||"").trim().slice(0,200)||null});
     if(!r.ok){$("#perr").textContent=r.reason==="closed"?"الاستطلاع غير متاح حالياً.":"سبق تسجيل مشاركة من هذا الجهاز.";if(r.reason==="already"&&DONE){show("card");renderCard()}return}
     DONE={n:r.number,club:S.club,a:ans};LS.set("sout4_done",DONE);Object.keys(cache).forEach(k=>delete cache[k]);
     show("card");renderCard();
@@ -771,7 +771,7 @@ $("#sh").onclick=()=>{const t=`شاركت برأيي في «صوت المدرج�
 
 /* ================= Results ================= */
 let view="all",dim="club",dimClub=null;
-const DIMS=[["club","النادي"],["age","العمر"],["gender","الجنس"]];
+const DIMS=[["club","النادي"],["age","العمر"]];
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;document.querySelectorAll(".tab").forEach(z=>{z.classList.toggle("sel",z===t);z.setAttribute("aria-selected",z===t)});renderResults()});
 $("#dims").onclick=e=>{const b=e.target.closest(".dim");if(!b)return;dim=b.dataset.d;renderResults()};
 $("#clubsel").onchange=e=>{dimClub=e.target.value;renderResults()};
