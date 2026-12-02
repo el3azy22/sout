@@ -402,7 +402,6 @@ select{height:38px;border-radius:10px;border:1px solid var(--line2);background:v
     <div class="body">
       <div class="grp"><h3>الفئة العمرية</h3><div class="chips" data-f="age" role="radiogroup" aria-label="الفئة العمرية"></div></div>
       <div class="grp"><h3>الجنس</h3><div class="chips" data-f="gender" role="radiogroup" aria-label="الجنس"></div></div>
-      <div class="grp"><h3>الصفة</h3><div class="chips" data-f="role" role="radiogroup" aria-label="الصفة"></div></div>
       <p class="priv">لا نطلب اسماً أو رقم هاتف أو بريداً إلكترونياً. تُحفظ الإجابات دون أي بيانات تدل على صاحبها، وتُعرض النتائج مجمّعة فقط.</p>
       <div class="inl" id="perr" role="alert"></div>
     </div>
@@ -706,12 +705,12 @@ function renderProfile(){document.querySelectorAll(".chips").forEach(box=>{const
   box.innerHTML=PROFILE[f].map(([k,t])=>`<button class="chip${S.p[f]===k?" sel":""}" role="radio" aria-checked="${S.p[f]===k}" data-k="${k}">${t}</button>`).join("");
   box.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tap();S.p[f]=b.dataset.k;save();$("#perr").textContent="";renderProfile()}})}
 $("#sub").onclick=async()=>{
-  const miss=["age","gender","role"].filter(k=>!S.p[k]);
-  if(miss.length){$("#perr").textContent="يرجى اختيار "+miss.map(k=>({age:"الفئة العمرية",gender:"الجنس",role:"الصفة"})[k]).join(" و");return}
+  const miss=["age","gender"].filter(k=>!S.p[k]);
+  if(miss.length){$("#perr").textContent="يرجى اختيار "+miss.map(k=>({age:"الفئة العمرية",gender:"الجنس"})[k]).join(" و");return}
   const ans={};Q.forEach(q=>ans[q.id]=q.type==="multi"?arr(S.a[q.id]):S.a[q.id]);if(S.club==="none")ans.q8=0;
   const b=$("#sub");b.setAttribute("aria-busy","true");b.textContent="جارٍ الإرسال…";
   try{
-    const r=await rpc("sout_submit",{p_device:DEV,p_club:S.club,p_answers:ans,p_age:S.p.age,p_gender:S.p.gender,p_role:S.p.role,p_suggestion:(S.sug||"").trim().slice(0,200)||null});
+    const r=await rpc("sout_submit",{p_device:DEV,p_club:S.club,p_answers:ans,p_age:S.p.age,p_gender:S.p.gender,p_role:"fan",p_suggestion:(S.sug||"").trim().slice(0,200)||null});
     if(!r.ok){$("#perr").textContent=r.reason==="closed"?"الاستطلاع غير متاح حالياً.":"سبق تسجيل مشاركة من هذا الجهاز.";if(r.reason==="already"&&DONE){show("card");renderCard()}return}
     DONE={n:r.number,club:S.club,a:ans};LS.set("sout4_done",DONE);Object.keys(cache).forEach(k=>delete cache[k]);
     show("card");renderCard();
@@ -772,7 +771,7 @@ $("#sh").onclick=()=>{const t=`شاركت برأيي في «صوت المدرج�
 
 /* ================= Results ================= */
 let view="all",dim="club",dimClub=null;
-const DIMS=[["club","النادي"],["age","العمر"],["gender","الجنس"],["role","الصفة"]];
+const DIMS=[["club","النادي"],["age","العمر"],["gender","الجنس"]];
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;document.querySelectorAll(".tab").forEach(z=>{z.classList.toggle("sel",z===t);z.setAttribute("aria-selected",z===t)});renderResults()});
 $("#dims").onclick=e=>{const b=e.target.closest(".dim");if(!b)return;dim=b.dataset.d;renderResults()};
 $("#clubsel").onchange=e=>{dimClub=e.target.value;renderResults()};
