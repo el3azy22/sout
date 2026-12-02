@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061A27">
+<title>صوت المدرج · استطلاع رأي جماهير دوري أدنوك للمحترفين</title>
+<meta name="description" content="استطلاع رأي جماهير دوري أدنوك للمحترفين لموسم 2026-2027: عشرة محاور، ونتائج مباشرة، وبطاقة مشاركة.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="صوت المدرج · استطلاع رأي جماهير دوري أدنوك للمحترفين">
+<meta property="og:description" content="عشرة محاور تشغل جماهير الدوري هذا الموسم. شارك برأيك وشاهد النتائج مباشرة.">
+<meta property="og:image" content="https://el3azy.com/sout/og.png">
+<meta property="og:url" content="https://el3azy.com/sout/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://el3azy.com/sout/og.png">
+<link rel="icon" href="assets/logo.webp" type="image/webp">
+<link rel="preload" href="assets/fonts/readex.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*
+VOICE: an official fan consultation; calm, exact, uncluttered.
+IDEA: a public-consultation page: status, countdown, one axis at a time.
+PICTURE: the clubs' crests and the live result bars; no decoration.
+COLOUR and TYPE: العازي navy and gold, ivory text; Readex Pro only.
+LAYOUT: one phone screen per step; nothing moves when an answer is chosen.
+*/
+@font-face{font-family:"Readex";src:url(assets/fonts/readex.woff2) format("woff2");font-weight:160 700;font-display:swap}
+:root{
+  --bg:#061A27;--bg2:#04121C;--card:#0B2435;--card2:#0F2C40;--card3:#133650;
+  --ink:#FFF5E5;--ink2:#C3CFD7;--ink3:#8EA3B1;--line:rgba(255,245,229,.09);--line2:rgba(255,245,229,.16);
+  --gold:#D7B465;--gold2:#EBD39A;--goldline:rgba(215,180,101,.38);--goldbg:rgba(215,180,101,.13);
+  --dark:#1C1508;--ok:#7FD3A8;--err:#F2A3A3;
+  --ease:cubic-bezier(.22,.8,.2,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg2);color:var(--ink);font-family:"Readex",system-ui,sans-serif;font-size:15px;line-height:1.6;overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hide{display:none!important}
+
+/* ===== screen = stadium hero + rising panel ===== */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;max-width:480px;margin:0 auto;background:radial-gradient(120% 45% at 50% -6%,rgba(215,180,101,.12),transparent 60%),linear-gradient(180deg,var(--bg) 0,var(--bg2) 90%)}
+.screen.on{display:flex}
+.hero{position:relative;flex:none;padding:calc(var(--st) + 8px) 18px 4px}
+.hero>*:not(.scene):not(.crestmark){position:relative;z-index:2}
+.scene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.beam{transform-box:fill-box;animation:sway 11s ease-in-out infinite alternate}
+.beam.r{transform-origin:100% 0;animation-delay:-5s}
+.beam.l{transform-origin:0 0}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.crestmark{position:absolute;left:14px;bottom:24px;opacity:.10;z-index:1;pointer-events:none}
+.panel{position:relative;flex:1;display:flex;flex-direction:column;padding:8px 18px calc(var(--sb) + 14px);min-height:0}
+.on .panel,.on .hero{animation:fadein .35s var(--ease)}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+.body{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;overflow:hidden}
+.body.top{justify-content:flex-start}
+.acts{display:flex;gap:8px;padding-top:12px;flex:none}
+.acts.col{flex-direction:column}
+.acts.col .btn{flex:none;width:100%}
+
+/* header row */
+.bar{display:flex;align-items:center;gap:10px;height:44px}
+.bar .lg{width:32px;height:32px;object-fit:contain}
+.bar .tt{flex:1;font-size:13px;color:var(--ink3);line-height:1.35}
+.bar .tt b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+.ib{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line2);background:rgba(6,26,39,.5);display:grid;place-items:center}
+.ib svg{width:18px;height:18px}
+.ib:active{transform:scale(.94)}
+.segs{flex:1;display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:3px}
+.segs i{height:4px;border-radius:3px;background:rgba(255,245,229,.14)}
+.segs i.d{background:var(--gold)}
+.segs i.c{background:var(--gold2);box-shadow:0 0 8px rgba(235,211,154,.6)}
+
+/* chips and badges */
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--goldline);color:var(--gold);background:rgba(6,26,39,.55)}
+.badge.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(127,211,168,.18)}
+.badge.live{color:var(--ok);border-color:rgba(127,211,168,.4)}
+.badge.soon{color:var(--gold2)}
+.badge.end{color:var(--ink3);border-color:var(--line2)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;flex:1;height:clamp(48px,6.6dvh,56px);border-radius:14px;border:0;font-size:16px;font-weight:600;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.985)}
+.btn.p{background:linear-gradient(180deg,#E4C67F,#C9A352);color:var(--dark);box-shadow:0 8px 22px rgba(215,180,101,.2)}
+.btn.g{flex:0 0 31%;background:transparent;border:1px solid var(--line2)}
+.btn.g.w{flex:1}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn[aria-busy=true]{opacity:.6;pointer-events:none}
+
+/* ===== intro ===== */
+.i-hero{padding-bottom:6px}
+.i-hero h1{font-size:clamp(42px,12.5vw,58px);font-weight:700;line-height:1.15;margin:clamp(14px,3dvh,30px) 0 4px}
+.i-hero h1 em{font-style:normal;color:var(--gold)}
+.i-hero .ent{font-size:13px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:clamp(12px,2.4dvh,22px)}
+.stat{border:1px solid var(--line2);background:rgba(6,26,39,.55);backdrop-filter:blur(2px);border-radius:12px;padding:clamp(7px,1.3dvh,12px) 4px;text-align:center}
+.stat b{display:block;font-size:clamp(17px,2.7dvh,23px);font-weight:600;color:var(--gold2);line-height:1.3}
+.stat span{font-size:11px;color:var(--ink3)}
+.marq{margin:clamp(16px,3.6dvh,34px) -18px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marq .tr{display:flex;gap:24px;width:max-content;animation:mq 42s linear infinite}
+.marq img{display:block;opacity:.92}
+@keyframes mq{to{transform:translateX(50%)}}
+.pledge{display:flex;gap:12px;border-radius:14px;border:1px solid var(--goldline);background:linear-gradient(180deg,rgba(215,180,101,.10),rgba(215,180,101,.03));padding:clamp(10px,1.6dvh,14px) 14px}
+.pledge svg{flex:none;width:22px;height:22px;color:var(--gold);margin-top:2px}
+.pledge b{display:block;font-size:14px;font-weight:600;color:var(--gold2)}
+.pledge p{margin:2px 0 0;font-size:clamp(12.5px,1.75dvh,14px);line-height:1.75;color:var(--ink2)}
+.lbl{font-size:12.5px;color:var(--gold);font-weight:500;margin:0 0 8px}
+.axes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.axes::-webkit-scrollbar{display:none}
+.axes span{flex:none;font-size:clamp(11.5px,1.6dvh,13px);color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.steps div{font-size:11px;color:var(--ink3);line-height:1.4}
+.steps b{display:block;margin:0 auto 4px;width:24px;height:24px;border-radius:50%;border:1px solid var(--goldline);color:var(--gold);font-size:12px;line-height:22px;font-weight:600}
+.credit{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:clamp(6px,1.6dvh,14px);padding-top:clamp(8px,1.6dvh,14px);border-top:1px solid var(--line)}
+.cl-lbl{font-size:12px;color:var(--ink3)}
+.pill{display:inline-flex;align-items:center;gap:10px;height:clamp(44px,6dvh,52px);padding:0 16px 0 5px;border-radius:999px;border:1px solid var(--goldline);background:rgba(255,255,255,.03);text-decoration:none}
+.pill img{width:clamp(34px,4.8dvh,42px);height:clamp(34px,4.8dvh,42px);border-radius:50%;border:1.5px solid var(--gold)}
+.pill b{font-size:clamp(15px,2.2dvh,18px);font-weight:700;color:var(--gold)}
+.pill i{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.7}
+.pill span{font-size:clamp(13px,1.9dvh,15px);color:var(--ink);font-weight:500}
+.fine{font-size:11.5px;color:var(--ink3);text-align:center;margin:8px 0 0;line-height:1.7}
+
+/* ===== axis hero ===== */
+.kick{font-size:clamp(12.5px,1.7dvh,14px);color:var(--gold);font-weight:500;margin-top:clamp(8px,1.8dvh,16px)}
+.h1{font-size:clamp(24px,3.6dvh,30px);font-weight:700;line-height:1.3;margin:2px 0 0;white-space:nowrap}
+.bg{margin-top:2px;border-right:3px solid var(--gold);background:rgba(255,255,255,.03);border-radius:10px 0 0 10px;padding:8px 12px;font-size:clamp(12.5px,1.75dvh,14px);line-height:1.7;color:var(--ink2)}
+.bg b{color:var(--gold);font-weight:600}
+.bg small{display:block;color:var(--ink3);font-size:11px}
+.sub{font-size:clamp(13px,1.85dvh,15px);color:var(--ink2);margin:4px 0 0;line-height:1.7}
+.q{font-weight:600;font-size:20px;line-height:1.5;margin:2px 0 12px;white-space:nowrap}
+.hint{font-size:12px;color:var(--ink3);margin:-8px 0 8px}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:clamp(7px,1.2dvh,12px)}
+.opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;height:clamp(44px,6.6dvh,60px);padding:0 14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:right;font-size:clamp(14.5px,2dvh,16.5px);white-space:nowrap;transition:border-color .2s,background .2s}
+.opt:active{transform:scale(.99)}
+.few .opt{height:clamp(50px,8dvh,70px)}
+.opt .mk{position:relative;z-index:1;flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink3);display:grid;place-items:center;transition:all .2s}
+.opt.m .mk{border-radius:6px}
+.opt .mk svg{width:12px;height:12px;opacity:0}
+.opt .tx{position:relative;z-index:1;flex:1;overflow:hidden;text-overflow:ellipsis}
+.opt .pc{position:relative;z-index:1;font-weight:600;font-size:14.5px;color:var(--ink2);opacity:0;transition:opacity .3s}
+.opt .fl{position:absolute;top:0;bottom:0;right:0;width:0;background:rgba(255,245,229,.06);transition:width .9s var(--ease)}
+.opt.sel{border-color:var(--gold);background:var(--card3)}
+.opt.sel .mk{background:var(--gold);border-color:var(--gold)}
+.opt.sel .mk svg{opacity:1}
+.opt.sel .fl{background:rgba(215,180,101,.22)}
+.opt.sel .pc{color:var(--gold2)}
+.opt.all{border-style:dashed}
+.opt.all.sel{border-style:solid}
+.rv .opt .pc{opacity:1}
+.verdict{margin-top:10px;border-radius:12px;background:rgba(6,26,39,.45);border:1px solid var(--line)}
+.vbox{min-height:calc(2 * clamp(38px,5.6dvh,46px) + 12px)}
+.verdict:empty{display:none}
+.vr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:clamp(12.5px,1.75dvh,14.5px);height:clamp(38px,5.6dvh,46px);padding:0 12px;color:var(--ink2)}
+.vr+.vr{border-top:1px solid var(--line)}
+.vr b{color:var(--gold2);font-weight:600;white-space:nowrap}
+.vr.w{color:var(--ink3);font-size:12.5px}
+.inl{font-size:12.5px;color:var(--err);min-height:0;margin-top:6px}
+.inl:empty{display:none}
+
+/* rating slider (starts empty) */
+.rate{border:1px solid var(--line);background:rgba(6,26,39,.4);border-radius:18px;padding:clamp(14px,2.6dvh,26px) 18px clamp(10px,1.8dvh,18px)}
+.rate .val{text-align:center;line-height:1;min-height:clamp(56px,9dvh,84px)}
+.rate .val b{font-size:clamp(56px,9dvh,84px);font-weight:700;color:var(--gold2)}
+.rate .val span{font-size:16px;color:var(--ink3);margin-inline-start:6px}
+.rate .val .ph{font-size:clamp(56px,9dvh,84px);font-weight:700;color:rgba(255,245,229,.14)}
+.rate .cap{text-align:center;color:var(--gold);font-size:14px;font-weight:500;margin:8px 0 12px;height:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:42px;background:transparent;direction:rtl;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(270deg,var(--gold) var(--p,0%),rgba(255,245,229,.13) var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:rgba(255,245,229,.13)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--ink);border:6px solid var(--gold);margin-top:-12px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:6px solid var(--gold)}
+input[type=range].unset::-webkit-slider-thumb{background:var(--ink3);border-color:#2A4A62}
+input[type=range].unset::-moz-range-thumb{background:var(--ink3);border-color:#2A4A62}
+.ticks{display:flex;justify-content:space-between;color:var(--ink3);font-size:11.5px;padding:0 4px}
+.ticks span:first-child,.ticks span:last-child{color:var(--ink2)}
+
+/* stars */
+.stars{display:flex;justify-content:center;gap:clamp(6px,1.4dvh,12px);padding:4px 0}
+.star{width:clamp(48px,7.8dvh,64px);height:clamp(48px,7.8dvh,64px);border:0;background:none;padding:0}
+.star svg{width:100%;height:100%;transition:transform .2s}
+.star path{fill:rgba(255,245,229,.05);stroke:var(--ink3);stroke-width:1.1;transition:fill .2s,stroke .2s}
+.star.on path{fill:var(--gold);stroke:var(--gold)}
+.star:active svg{transform:scale(.88)}
+.scap{text-align:center;font-size:15px;color:var(--gold);font-weight:500;margin-top:10px;min-height:24px}
+.sends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:6px;padding:0 4px}
+
+/* clubs */
+.cg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(6px,1dvh,10px)}
+.cg>.cl{grid-column:span 2}
+.cg.c14>.cl:nth-child(11){grid-column:2 / span 2}
+.cl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.8dvh,8px);padding:clamp(8px,1.5dvh,16px) 0 clamp(6px,1.2dvh,12px);border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+.cl .nm{font-size:min(clamp(9.5px,2.7vw,12.5px),1.75dvh);line-height:1.3;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cl.sel{border-color:var(--gold);background:var(--card3)}
+.cl.sel .nm{color:var(--ink);font-weight:600}
+.cl .pc{display:none;font-size:11px;font-weight:600;color:var(--gold);line-height:1.2}
+.rv .cl .pc{display:block}
+.cl .ring{display:grid;place-items:center}
+.cl.none .ring{border-radius:50%;border:1px dashed var(--goldline);color:var(--ink2)}
+.cl.none svg{width:45%;height:45%}
+
+/* review & profile */
+.rvl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:rgba(6,26,39,.4);overflow:hidden}
+.rvr{display:flex;align-items:center;gap:10px;height:clamp(38px,5.8dvh,52px);padding:0 12px;border:0;background:transparent;text-align:right;font-size:clamp(12.5px,1.8dvh,14.5px);white-space:nowrap}
+.rvr+.rvr{border-top:1px solid var(--line)}
+.rvr .k{flex:none;width:36%;color:var(--ink3);overflow:hidden;text-overflow:ellipsis}
+.rvr .v{flex:1;color:var(--gold2);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.rvr svg{flex:none;width:15px;height:15px;color:var(--ink3)}
+.grp{margin:0 0 clamp(8px,2.2dvh,22px)}
+.grp h3{font-size:clamp(13.5px,1.9dvh,15px);font-weight:600;margin:0 0 7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:clamp(35px,5.2dvh,44px);padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.025);font-size:clamp(13px,1.85dvh,14.5px);white-space:nowrap}
+.chip.sel{background:var(--gold);border-color:var(--gold);color:var(--dark);font-weight:600}
+.ta{position:relative}
+textarea{width:100%;resize:none;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:16px;line-height:1.7;padding:14px 14px 30px}
+textarea::placeholder{color:var(--ink3)}
+textarea:focus{outline:none;border-color:var(--gold)}
+.ta .cnt{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--ink3)}
+.priv{font-size:12px;color:var(--ink3);line-height:1.7;margin:0}
+
+/* card */
+.cbox{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.cbox img{max-height:100%;max-width:100%;aspect-ratio:4/5;border-radius:14px;border:1px solid var(--goldline);display:block;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.cbox .ph{font-size:13px;color:var(--ink3)}
+
+/* results */
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);flex:none}
+.tab{height:36px;border:0;border-radius:9px;background:transparent;font-size:13.5px;color:var(--ink2)}
+.tab.sel{background:var(--ink);color:var(--bg);font-weight:600}
+.dims{display:flex;gap:6px;margin:8px 0 0;flex:none}
+.dim{flex:1;height:34px;border-radius:999px;border:1px solid var(--line2);background:transparent;font-size:13px}
+.dim.sel{border-color:var(--gold);color:var(--gold2);background:var(--goldbg)}
+select{height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);padding:0 10px;font-size:13.5px;margin:8px 0 0;width:100%;flex:none}
+.pager{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;min-height:0;margin-top:10px}
+.pager::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;border:1px solid var(--line);background:rgba(6,26,39,.4);border-radius:16px;padding:14px;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.slide::-webkit-scrollbar{display:none}
+.slide .tp{font-size:12px;color:var(--gold);font-weight:500}
+.slide h4{margin:2px 0 10px;font-size:15.5px;font-weight:600;line-height:1.5;white-space:nowrap}
+.ins{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;padding:9px 11px;border-radius:11px;background:var(--goldbg);border:1px solid var(--goldline);font-size:12.5px;line-height:1.7;color:var(--ink)}
+.ins svg{flex:none;width:16px;height:16px;color:var(--gold);margin-top:3px}
+.hb{margin:0 0 9px}
+.hb .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px;white-space:nowrap}
+.hb .t b{font-weight:600}
+.hb .k{height:8px;border-radius:8px;background:rgba(255,245,229,.07);overflow:hidden}
+.hb .k i{display:block;height:100%;width:0;border-radius:8px;background:rgba(215,180,101,.5);transition:width .9s var(--ease)}
+.hb.top .k i{background:linear-gradient(270deg,#E8CB86,#C9A352)}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:42px;font-weight:700;line-height:1.15;color:var(--gold2)}
+.big span{color:var(--ink3);font-size:13.5px}
+.dist{flex:1;max-height:200px;display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:5px;align-items:end;margin-top:12px}
+.dist div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.dist i{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(0deg,#C9A352,#E8CB86)}
+.dist span{font-size:10.5px;color:var(--ink2)}
+.dist em{font-style:normal;font-size:11px;color:var(--ink3)}
+.nn{font-size:11.5px;color:var(--ink3);margin-top:auto;padding-top:8px;line-height:1.6}
+.xt{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:12.5px}
+.xt th{font-weight:500;color:var(--ink3);font-size:11px;line-height:1.35;padding-bottom:4px;vertical-align:bottom}
+.xt th:first-child{width:34%}
+.xt td{text-align:center;border-radius:7px;padding:7px 1px;font-weight:600}
+.xt td:first-child{text-align:right;font-weight:400;color:var(--ink2);font-size:11.5px;line-height:1.35;padding:4px 2px}
+.xt td.na{color:var(--ink3);font-weight:400;background:rgba(255,255,255,.03)}
+.wait{margin:auto;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.8}
+.pnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;flex:none}
+.dots{display:flex;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,245,229,.18);transition:all .3s}
+.dots i.on{background:var(--gold);width:16px;border-radius:4px}
+.mlink{background:none;border:0;font-size:12.5px;color:var(--gold);text-decoration:underline;text-underline-offset:4px;padding:0;height:34px}
+.rmeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink3);margin-top:10px}
+.rmeta b{color:var(--ink);font-weight:600}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:clamp(16px,2.6dvh,22px) 18px calc(14px + var(--sb));height:calc(100dvh - var(--st) - 34px);overflow:auto;display:flex;flex-direction:column;animation:rise .35s var(--ease)}
+.sheet h3{margin:0 0 clamp(6px,1.4dvh,12px);font-size:17px;text-align:center}
+.sheet dl{margin:0;display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:clamp(6px,1.3dvh,12px)}
+.sheet dl p{margin:0;font-size:clamp(12px,1.85dvh,13.5px);line-height:1.6;color:var(--ink2);padding-inline-start:12px;border-inline-start:2px solid var(--goldline)}
+.sheet dl b{color:var(--gold);font-weight:600;margin-inline-end:6px}
+.sheet dl b::after{content:":"}
+.mfoot{display:flex;align-items:center;gap:12px;margin-top:clamp(10px,2dvh,18px);padding-top:clamp(10px,2dvh,16px);border-top:1px solid var(--goldline)}
+.mbrand{display:flex;align-items:center;gap:9px;text-decoration:none;flex:none}
+.mbrand img{width:46px;height:46px;object-fit:contain}
+.mbrand>span{display:flex;flex-direction:column;line-height:1.3}
+.mbrand b{color:var(--gold);font-size:14px}
+.mbrand .ltr{color:var(--ink2);font-size:11.5px}
+.mfoot .btn{flex:1}
+.demo{position:fixed;top:calc(var(--st));left:50%;transform:translateX(-50%);z-index:30;font-size:11px;background:var(--gold);color:var(--dark);padding:1px 10px;border-radius:0 0 8px 8px}
+.slideIn{animation:sin .38s var(--ease)}
+@keyframes sin{from{opacity:0}to{opacity:1}}
+.slideBack{animation:sback .38s var(--ease)}
+@keyframes sback{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@media (max-height:660px){.xt{border-spacing:2px}.xt td{padding:3px 1px;font-size:11.5px}.xt td:first-child{font-size:10.5px;line-height:1.25}.xt th{font-size:10px}.slide .nn{display:none}}
+@media (max-height:700px){.slide{padding:11px}.slide h4{margin-bottom:6px}.ins{font-size:11.5px;padding:6px 9px;margin-bottom:8px}.hb{margin-bottom:5px}.hb .t{font-size:12px;margin-bottom:2px}.hb .k{height:6px}.xt td{padding:4px 1px}.nn{font-size:10.5px;padding-top:4px}.pledge{padding:8px 11px}.credit .cl-lbl{display:none}.marq{margin-top:10px}.i-hero h1{font-size:38px}.opt{height:42px}.opts{gap:6px}.bg{padding:6px 10px}.pledge p{font-size:12px}.steps{display:none}.chip{height:33px}.grp{margin-bottom:6px}}
+@media (max-width:370px){.hero,.panel{padding-inline:15px}.marq{margin-inline:-15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo hide">معاينة · أرقام تجريبية</div>
+
+<!-- ===== Intro ===== -->
+<section class="screen on" id="s-intro" aria-labelledby="t-in">
+  <div class="hero i-hero">
+    <div class="bar"><img class="lg" src="assets/logo.webp" alt="العازي"><div class="tt">منصة العازي</div>
+      <button class="ib" data-go="results" aria-label="نتائج الاستطلاع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button></div>
+    <div class="badges" style="margin-top:clamp(8px,2dvh,18px)"><span class="badge st" id="stBadge">—</span><span class="badge">دوري أدنوك للمحترفين · <span class="ltr">2026-2027</span></span></div>
+    <h1 id="t-in">صوت <em>المدرج</em></h1>
+    <div class="ent">الجهة الطارحة: منصة العازي · استطلاع رأي الجماهير</div>
+    <div class="stats">
+      <div class="stat"><b class="num" id="cnt">—</b><span>مشاركة</span></div>
+      <div class="stat"><b class="num">10</b><span>محاور</span></div>
+      <div class="stat"><b class="num" id="cd">—</b><span id="cdl">يوم : ساعة : دقيقة</span></div>
+    </div>
+    <div class="marq" aria-hidden="true"><div class="tr" id="marq"></div></div>
+  </div>
+  <div class="panel">
+    <div class="body">
+      <div class="pledge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b>صوتك أمانة</b><p>تستمد نتائج هذا الاستطلاع قيمتها من صدق المشاركين. نرجو أن تجيب بجدية وبما يعبّر عن رأيك الحقيقي، وأن تشارك مرة واحدة فقط، لتنقل النتائج صوت المدرج كما هو.</p></div></div>
+    </div>
+    <div class="acts col"><button class="btn p" id="go">ابدأ المشاركة</button><p class="fine" id="when"></p>
+      <div class="credit"><span class="cl-lbl">إنشاء الصفحة</span><a class="pill" href="https://el3azy.com" target="_blank" rel="noopener"><img src="assets/avatar.webp" alt="العازي" width="40" height="40"><b>العازي</b><i aria-hidden="true"></i><span class="ltr">el3azy.com</span></a></div></div>
+  </div>
+</section>
+
+<!-- ===== Club ===== -->
+<section class="screen" id="s-club" aria-labelledby="t-cl">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b>صوت المدرج</b>الخطوة ١ من ٤</div></div>
+    <div class="kick">قبل البدء</div>
+    <h2 class="h1" id="t-cl">اختر النادي الذي تشجعه</h2>
+    <p class="sub">تظهر لك بعد كل إجابة نتيجة جمهور ناديك إلى جانب نتيجة الجماهير كافة.</p>
+  </div>
+  <div class="panel">
+    <div class="body"><div class="cg" id="clubs" role="radiogroup" aria-label="الأندية"></div></div>
+    <div class="acts"><button class="btn p" id="cgo" disabled>متابعة</button></div>
+  </div>
+</section>
+
+<!-- ===== Axis ===== -->
+<section class="screen" id="s-q">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-back aria-label="المحور السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="segs" id="segs" aria-hidden="true"></div></div>
+    <div id="qhead">
+      <div class="kick" id="kick"></div>
+      <h2 class="q" id="qt" aria-live="polite"></h2>
+      <div id="bg"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="body" id="qwrap">
+      <div><div id="qb"></div><div class="inl" id="qerr" role="alert"></div></div>
+      <div class="vbox"><div class="verdict" id="qv" aria-live="polite"></div></div>
+    </div>
+    <div class="acts" id="qact"></div>
+  </div>
+</section>
+
+<!-- ===== Review ===== -->
+<section class="screen" id="s-review" aria-labelledby="t-rv">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b>صوت المدرج</b>الخطوة ٣ من ٤</div></div>
+    <div class="kick">قبل الاعتماد</div>
+    <h2 class="h1" id="t-rv">راجع إجاباتك</h2>
+    <p class="sub">اضغط على أي محور لتعديل إجابتك، ثم اعتمد إجاباتك.</p>
+  </div>
+  <div class="panel">
+    <div class="body"><div class="rvl" id="rvl"></div></div>
+    <div class="acts"><button class="btn p" id="rok">اعتماد الإجابات</button></div>
+  </div>
+</section>
+
+<!-- ===== Suggestion ===== -->
+<section class="screen" id="s-sug" aria-labelledby="t-sg">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b>صوت المدرج</b>اختياري</div></div>
+    <div class="kick">صوتك بكلماتك</div>
+    <h2 class="h1" id="t-sg">اقتراحك لتطوير الدوري</h2>
+    <p class="sub">اكتب اقتراحك في جملة واحدة. يُحلَّل مع اقتراحات الجماهير لاستخراج أبرز المطالب في التقرير، ولا يُنشر نصه.</p>
+  </div>
+  <div class="panel">
+    <div class="body top">
+      <div class="ta"><textarea id="sug" maxlength="200" rows="4" placeholder="مثال: نقل مباريات الدوري على قنوات مفتوحة"></textarea><span class="cnt num" id="sgc">0 / 200</span></div>
+      <p class="priv" style="margin-top:12px">لا تكتب أسماء أشخاص أو بيانات شخصية. الاقتراحات لا تظهر لأي زائر، وتُعرض في التقرير على شكل محاور ونسب فقط.</p>
+    </div>
+    <div class="acts"><button class="btn g" id="skip">تخطي</button><button class="btn p" id="sgo">متابعة</button></div>
+  </div>
+</section>
+
+<!-- ===== Profile ===== -->
+<section class="screen" id="s-profile" aria-labelledby="t-pf">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b>صوت المدرج</b>الخطوة ٤ من ٤</div></div>
+    <div class="kick">الخطوة الأخيرة</div>
+    <h2 class="h1" id="t-pf">خطوة أخيرة لإصدار بطاقتك</h2>
+    <p class="sub">تُستخدم هذه المعلومات لقراءة النتائج حسب الفئات فقط.</p>
+  </div>
+  <div class="panel">
+    <div class="body">
+      <div class="grp"><h3>الفئة العمرية</h3><div class="chips" data-f="age" role="radiogroup" aria-label="الفئة العمرية"></div></div>
+      <div class="grp"><h3>الجنس</h3><div class="chips" data-f="gender" role="radiogroup" aria-label="الجنس"></div></div>
+      <div class="grp"><h3>الصفة</h3><div class="chips" data-f="role" role="radiogroup" aria-label="الصفة"></div></div>
+      <p class="priv">لا نطلب اسماً أو رقم هاتف أو بريداً إلكترونياً. تُحفظ الإجابات دون أي بيانات تدل على صاحبها، وتُعرض النتائج مجمّعة فقط.</p>
+      <div class="inl" id="perr" role="alert"></div>
+    </div>
+    <div class="acts"><button class="btn p" id="sub">إرسال المشاركة وإصدار البطاقة</button></div>
+  </div>
+</section>
+
+<!-- ===== Card ===== -->
+<section class="screen" id="s-card" aria-labelledby="t-cd">
+  <div class="hero">
+    <div class="bar"><img class="lg" src="assets/logo.webp" alt=""><div class="tt"><b id="t-cd">وصل صوتك</b><span id="clead"></span></div>
+      <button class="ib" data-go="results" aria-label="نتائج الاستطلاع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></button></div>
+  </div>
+  <div class="panel">
+    <div class="cbox"><span class="ph" id="cph">جارٍ إصدار البطاقة…</span><img id="cimg" class="hide" alt="بطاقة المشاركة في استطلاع صوت المدرج"></div>
+    <div class="acts"><button class="btn g w" id="sh">النشر في X</button><button class="btn p" id="sv">حفظ البطاقة</button></div>
+  </div>
+</section>
+
+<!-- ===== Results ===== -->
+<section class="screen" id="s-results" aria-labelledby="t-rs">
+  <div class="hero">
+    <div class="bar"><button class="ib" data-home aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="tt"><b id="t-rs">نتائج الاستطلاع</b>صوت المدرج</div><button class="mlink" id="meth">المنهجية</button></div>
+    <div class="badges" style="margin-top:6px"><span class="badge st" id="stBadge2">—</span></div>
+    <div class="rmeta"><span>المشاركات: <b class="num" id="kn">—</b></span><span id="kseg"></span><span>آخر تحديث: <b class="num" id="ku">—</b></span></div>
+  </div>
+  <div class="panel">
+    <div class="tabs" role="tablist"><button class="tab sel" role="tab" data-v="all" aria-selected="true">النتائج العامة</button><button class="tab" role="tab" data-v="cmp" aria-selected="false">حسب الفئة</button></div>
+    <div id="cmpctl" class="hide"><div class="dims" id="dims"></div><select id="clubsel" class="hide" aria-label="اختر النادي"></select></div>
+    <div class="pager" id="pager"></div>
+    <div class="pnav"><button class="ib" id="pprev" aria-label="المحور السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots" id="dots"></div><button class="ib" id="pnext" aria-label="المحور التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+  </div>
+</section>
+
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="in">
+  <h3 id="mh">منهجية الاستطلاع</h3>
+  <dl>
+    <p><b>الفترة</b><span id="mper">—</span></p>
+    <p><b>المشاركة</b>مرة واحدة لكل جهاز دون تسجيل، ولا يُطلب اسم أو رقم هاتف أو بريد إلكتروني.</p>
+    <p><b>النتائج</b>تعبّر عن آراء المشاركين وتتحدّث مباشرة، ولا تُعرض نتيجة أي فئة قبل بلوغها <span class="num">30</span> مشاركة.</p>
+    <p><b>تعدد الاختيار</b>نسبة كل خيار من إجمالي المشاركين، ومن اختار «جميع ما سبق» يُحتسب في كل خيار، لذا يتجاوز المجموع <span class="num">100%</span>.</p>
+    <p><b>العمل الإداري</b>تُعرض نتيجة كل نادٍ لجمهوره فقط، دون مقارنة بين الأندية.</p>
+    <p><b>الاقتراحات</b>لا يُنشر نصها، وتُصنَّف بعد الإغلاق بمساعدة الذكاء الاصطناعي، وتظهر في التقرير نسباً.</p>
+    <p><b>القراءة الآلية</b>السطر أعلى كل نتيجة يُكتب تلقائياً من الأرقام نفسها وفق قواعد ثابتة.</p>
+    <p><b>المصادر</b>المعلومات المرافقة للأسئلة من صحيفتي الإمارات اليوم والبيان.</p>
+  </dl>
+  <div class="mfoot"><a class="mbrand" href="https://el3azy.com" target="_blank" rel="noopener"><img src="assets/logo.webp" alt="" width="40" height="40"><span><b>منصة العازي</b><span class="ltr">el3azy.com</span></span></a><button class="btn p" id="mclose">إغلاق</button></div>
+</div></div>
+
+<script>
+{
+"use strict";
+/* ================= Configuration ================= */
+const CONFIG={
+  SUPABASE_URL:"https://bussybewfaxvkqxiiljp.supabase.co",SUPABASE_KEY:"sb_publishable_8AWpY-J9vFhKI5ZSlIrDOg_h1qE0sgp",
+  SITE:"el3azy.com/sout",HANDLE:"@el3azy22",MIN_N:30,
+  OPENS:"2026-12-04T13:30:00+04:00",   // after Friday prayer (fallback; the database value wins)
+  CLOSES:"2026-12-05T23:59:59+04:00"   // end of Saturday (fallback; the database value wins)
+};
+const DEMO=!CONFIG.SUPABASE_URL;
+
+/* ================= Data ================= */
+const CLUBS=[
+ {id:"baniyas",n:"بني ياس",w:232,h:128},{id:"jazira",n:"الجزيرة",w:188,h:188},{id:"hatta",n:"حتا",w:186,h:211},
+ {id:"khorfakkan",n:"خورفكان",w:197,h:201},{id:"sharjah",n:"الشارقة",w:184,h:213},{id:"shababahli",n:"شباب الأهلي",w:195,h:202},
+ {id:"dhafra",n:"الظفرة",w:173,h:208},{id:"ajman",n:"عجمان",w:217,h:191},{id:"ain",n:"العين",w:156,h:225},
+ {id:"kalba",n:"كلباء",w:187,h:188},{id:"nasr",n:"النصر",w:188,h:188},{id:"wahda",n:"الوحدة",w:171,h:221},
+ {id:"wasl",n:"الوصل",w:183,h:219},{id:"united",n:"يونايتد",w:187,h:187}];
+const CLUB=Object.fromEntries(CLUBS.map(c=>[c.id,c]));
+const EY="صحيفة الإمارات اليوم، 15 سبتمبر 2026";
+const Q=[
+ {id:"q1",k:"تقييم الدوري",type:"rate",t:"قيّم دوري أدنوك للمحترفين حتى الآن هذا الموسم"},
+ {id:"q2",k:"فئة اللاعب المقيم",type:"one",t:"ما رأيك في فئة اللاعب المقيم؟",
+  o:{a:["تخدم الكرة الإماراتية","تخدم الكرة الإماراتية"],b:["تحدّ من فرص اللاعب المواطن","تحدّ من فرص المواطن"],c:["تحتاج إلى تنظيم أكثر","تحتاج إلى تنظيم أكثر"]},
+  f:"154 لاعباً مقيّدون في فئة «المقيم» في قوائم أندية الدوري هذا الموسم.",s:EY},
+ {id:"q3",k:"عدد اللاعبين الأجانب",type:"one",t:"ما رأيك في عدد اللاعبين الأجانب في الدوري؟",
+  o:{a:["أؤيد زيادته","زيادة العدد"],b:["أؤيد تقليله","تقليل العدد"],c:["العدد الحالي مناسب","العدد الحالي مناسب"]},
+  f:"235 لاعباً أجنبياً من أصل 517 لاعباً مقيّداً في قوائم الأندية هذا الموسم.",s:EY},
+ {id:"q4",k:"الحكام الأجانب",type:"one",t:"ما رأيك في الاستعانة بالحكام الأجانب في الدوري؟",
+  o:{a:["أؤيد زيادة الاستعانة بهم","زيادة الاستعانة بهم"],b:["أؤيد الاعتماد على الحكم المواطن","الاعتماد على الحكم المواطن"],c:["حسب أهمية المباراة","حسب أهمية المباراة"]},
+  f:"أدارت أطقم تحكيم أجنبية من 29 دولة 67 مباراة في موسم 2025-2026.",s:"صحيفة البيان"},
+ {id:"q5",k:"توقيت المباريات",type:"one",t:"ما رأيك في إقامة مباريات الجولة في توقيت واحد؟",
+  o:{a:["أفضّل توقيتاً مستقلاً لكل مباراة","توقيت مستقل لكل مباراة"],b:["لا أمانع","لا أمانع"],c:["في الجولات الحاسمة فقط","الجولات الحاسمة فقط"]}},
+ {id:"q6",k:"حضور المباريات",type:"multi",t:"ما العوامل التي تشجعك على حضور المباريات؟",all:"جميع العوامل",
+  o:{a:["جودة التنظيم والمرافق","التنظيم والمرافق"],b:["الجوائز والسحوبات","الجوائز والسحوبات"],c:["وجود لاعبين مميزين","اللاعبون المميزون"],d:["نتائج فريقي ومستواه","نتائج الفريق"]},
+  f:"شهدت الجولات الأولى من هذا الموسم ارتفاعاً واضحاً في الحضور الجماهيري مقارنة بالموسم الماضي.",s:"صحيفة البيان"},
+ {id:"q7",k:"تقنية الفيديو",type:"one",t:"كيف تقيّم أثر تقنية الفيديو (VAR) على الدوري؟",
+  o:{a:["رفعت عدالة القرارات","رفعت عدالة القرارات"],b:["أثّرت على متعة المباراة","أثّرت على المتعة"],c:["تحتاج إلى تطوير في التطبيق","تحتاج إلى تطوير"]},
+  f:"بدأت لجنة الحكام منذ الموسم الماضي تطبيق تقنية ثلاثية الأبعاد لكشف حالات التسلل.",s:"صحيفة الإمارات اليوم، أغسطس 2025"},
+ {id:"q8",k:"العمل الإداري للنادي",type:"stars",t:"ما مدى رضاك عن العمل الإداري لناديك هذا الموسم؟"},
+ {id:"q9",k:"أولويات التطوير",type:"multi",t:"ما الأولويات الأهم لتطوير دوري أدنوك للمحترفين؟",all:"جميع الأولويات",
+  o:{a:["تعزيز التسويق والحضور الإعلامي","التسويق والإعلام"],b:["زيادة فرص اللاعب المواطن","فرص اللاعب المواطن"],c:["استقطاب لاعبين عالميين","لاعبون عالميون"],d:["تطوير الملاعب والمرافق","الملاعب والمرافق"]}},
+ {id:"q10",k:"توقع البطل",type:"club",t:"من تتوقع أن يتوّج بلقب الدوري هذا الموسم؟"}];
+const PROFILE={age:[["u18","أقل من 18"],["18-24","18 إلى 24"],["25-34","25 إلى 34"],["35-44","35 إلى 44"],["45+","45 فأكثر"]],
+ gender:[["m","ذكر"],["f","أنثى"]],
+ role:[["fan","مشجع"],["media","إعلامي أو محلل أو صانع محتوى"],["player","لاعب أو مدرب (حالي أو سابق)"],["official","حكم أو إداري رياضي"]]};
+const SHORT={age:{u18:"أقل من 18","18-24":"18–24","25-34":"25–34","35-44":"35–44","45+":"45+"},gender:{m:"ذكور",f:"إناث"},role:{fan:"مشجعون",media:"إعلاميون",player:"لاعبون",official:"حكام وإداريون"}};
+const RCAP=["","ضعيف جداً","ضعيف جداً","ضعيف","دون المتوسط","متوسط","مقبول","جيد","جيد جداً","ممتاز","استثنائي"];
+const SCAP=["","غير راضٍ إطلاقاً","غير راضٍ","محايد","راضٍ","راضٍ جداً"];
+
+/* ================= State ================= */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=LS.get("sout4",{club:null,a:{},i:0,p:{},lk:{},rev:false});S.lk=S.lk||{};
+let DONE=LS.get("sout4_done",null);
+const DEV=(()=>{let d=LS.get("sout_dev",null);if(!d){d=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));LS.set("sout_dev",d)}return d})();
+const save=()=>LS.set("sout4",S);
+const qs=()=>Q.filter(q=>!(q.id==="q8"&&S.club==="none"));
+let WIN={opens:new Date(CONFIG.OPENS),closes:new Date(CONFIG.CLOSES),skew:0};
+
+/* ================= API ================= */
+async function rpc(fn,args){
+  if(DEMO) return demo(fn,args);
+  const r=await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_KEY},body:JSON.stringify(args||{})});
+  if(!r.ok) throw new Error(await r.text()); return r.json();
+}
+function demoAgg(key,n){
+  if(n<CONFIG.MIN_N) return {n,counts:null};
+  const seed=[...key].reduce((a,c)=>a+c.charCodeAt(0),0),counts={};
+  Q.forEach((q,i)=>{const c={},r=j=>((seed+i*7+j*13)%9)+2;
+    if(q.type==="rate") for(let v=1;v<=10;v++) c[v]=Math.round(n*[1,1,2,4,7,10,14,12,6,3][v-1]/60);
+    else if(q.type==="stars") for(let v=1;v<=5;v++) c[v]=Math.round(n*[2,3,5,6,4][v-1]/20);
+    else if(q.type==="club"){const w=CLUBS.map((k,j)=>r(j)**2),s=w.reduce((a,b)=>a+b);CLUBS.forEach((k,j)=>c[k.id]=Math.round(n*w[j]/s))}
+    else{const ks=Object.keys(q.o),w=ks.map((k,j)=>r(j)),s=w.reduce((a,b)=>a+b),m=q.type==="multi"?1.3:1;ks.forEach((k,j)=>c[k]=Math.round(n*m*w[j]/s));if(q.type==="multi")c.all=Math.round(n*.12)}
+    counts[q.id]=c});
+  return {n,counts};
+}
+function demo(fn,a){return new Promise(ok=>setTimeout(()=>{
+  const T=1284,now=new Date();
+  if(fn==="sout_window"){const o=new Date(CONFIG.OPENS);return ok({opens:CONFIG.OPENS,closes:CONFIG.CLOSES,now:new Date(+o+2*36e5).toISOString(),count:T})}
+  if(fn==="sout_submit") return ok({ok:true,number:T+1});
+  if(fn==="sout_results"){const n=a.p_seg==="all"?T:(["kalba","hatta"].includes(a.p_val)?18:92+(a.p_val||"").length*9);return ok({...demoAgg(a.p_seg+a.p_val,n),total:T,updated:now.toISOString()})}
+  if(fn==="sout_crosstab"){const V={age:["u18","18-24","25-34","35-44","45+"],gender:["m","f"],role:["fan","media","player","official"]}[a.p_dim],N=[22,310,520,280,152,1010,274,940,190,128,26];
+    return ok({total:T,updated:now.toISOString(),groups:V.map((g,j)=>({g,...demoAgg(g,N[j+(a.p_dim==="gender"?5:a.p_dim==="role"?7:0)])}))})}
+},180))}
+const cache={};
+async function res(seg="all",val=null,force){const k=seg+":"+val;if(cache[k]&&!force)return cache[k];try{cache[k]=await rpc("sout_results",{p_seg:seg,p_val:val})}catch(e){cache[k]=null}return cache[k]}
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tap=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const arr=v=>Array.isArray(v)?v:v==null?[]:[v];
+const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="#1C1508" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const crest=(id,d)=>{const c=CLUB[id],k=d/232;return `<img src="assets/crests/${id}.png" alt="" style="width:${Math.round(c.w*k)}px;height:${Math.round(c.h*k)}px">`};
+const CD=()=>Math.round(Math.max(40,Math.min(62,innerHeight*.07)));
+function add(counts,qid,mine){const c=Object.assign({},counts&&counts[qid]||{});arr(mine).forEach(m=>c[m]=(c[m]||0)+1);return c}
+function pctOne(c){const t=Object.values(c).reduce((a,b)=>a+b,0)||1,o={};for(const k in c)o[k]=Math.round(c[k]*100/t);return o}
+function pctMulti(q,c,n){const o={};Object.keys(q.o).forEach(k=>o[k]=n?Math.round(((c[k]||0)+(c.all||0))*100/n):0);o.all=n?Math.round((c.all||0)*100/n):0;return o}
+function avg(c){let s=0,n=0;for(const k in c){const v=+k;if(v>0){s+=v*c[k];n+=c[k]}}return n?s/n:0}
+function countUp(el,to){const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/800);el.textContent=fmt(Math.round(to*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function fit(el,max,min){if(!el)return;el.style.fontSize=max+"px";let s=max;while(el.scrollWidth>el.clientWidth+1&&s>min){s-=.5;el.style.fontSize=s+"px"}}
+const fitHeads=()=>{const on=$(".screen.on");if(!on)return;on.querySelectorAll(".h1").forEach(e=>fit(e,Math.max(24,Math.min(30,innerHeight*.036)),17));on.querySelectorAll(".q").forEach(e=>fit(e,Math.max(18,Math.min(22,innerHeight/36)),14));on.querySelectorAll(".slide h4").forEach(e=>fit(e,15.5,12))};
+function ansText(q,v){if(v==null||(q.type==="multi"&&!arr(v).length))return "—";if(q.type==="rate")return `${v} من 10`;if(q.type==="stars")return `${v} من 5`;if(q.type==="club")return CLUB[v].n;if(q.type==="multi")return arr(v).includes("all")?"جميع ما سبق":arr(v).map(k=>q.o[k][1]).join("، ");return q.o[v][1]}
+
+/* ================= Stadium scene ================= */
+
+
+/* ================= Window / countdown ================= */
+function status(){const n=Date.now()+WIN.skew;return n<WIN.opens?"soon":n>WIN.closes?"end":"live"}
+const two=n=>String(n).padStart(2,"0");
+function tick(){
+  const st=status(),n=Date.now()+WIN.skew,t=st==="soon"?WIN.opens-n:WIN.closes-n;
+  const bTxt={live:"قائم",soon:"يبدأ قريباً",end:"منتهٍ"}[st];
+  ["#stBadge","#stBadge2"].forEach(s=>{const b=$(s);b.textContent=bTxt;b.className="badge st "+st});
+  if(st==="end"){$("#cd").textContent="انتهى";$("#cdl").textContent="الاستطلاع";}
+  else{const m=Math.max(0,Math.floor(t/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;$("#cd").textContent=`${d}:${two(h)}:${two(mi)}`;$("#cdl").textContent=st==="soon"?"يبدأ خلال":"ينتهي خلال"}
+  const go=$("#go");
+  if(DONE){go.textContent="عرض بطاقتي";go.disabled=false}
+  else if(st==="live"){go.textContent="ابدأ المشاركة";go.disabled=false}
+  else if(st==="soon"){go.textContent="يبدأ الاستطلاع بعد صلاة الجمعة";go.disabled=true}
+  else{go.textContent="انتهى الاستطلاع";go.disabled=true}
+  const fmtD=d=>d.toLocaleString("ar-AE",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",timeZone:"Asia/Dubai"});
+  $("#when").innerHTML=st==="end"?`انتهى الاستطلاع · <button class="mlink" data-go="results">عرض النتائج</button>`:`${st==="soon"?"يبدأ":"ينتهي"} الاستطلاع ${fmtD(st==="soon"?WIN.opens:WIN.closes)}`;
+  const dD=d=>d.toLocaleDateString("ar-AE",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Dubai"}).replace("،",""),tT=d=>d.toLocaleTimeString("ar-AE",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Dubai"});
+  $("#mper").innerHTML=`من ${dD(WIN.opens)}، ${tT(WIN.opens)}<br>إلى ${dD(WIN.closes)}، ${tT(WIN.closes)} (بتوقيت الإمارات)`;
+}
+async function loadWindow(){try{const w=await rpc("sout_window",{});WIN={opens:new Date(w.opens),closes:new Date(w.closes),skew:new Date(w.now)-Date.now()};countUp($("#cnt"),w.count)}catch(e){}tick()}
+setInterval(tick,15000);
+
+/* ================= Navigation ================= */
+let cur="intro";
+function show(id){cur=id;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+  if(id==="intro")loadWindow();if(id==="results")renderResults();
+  requestAnimationFrame(fitHeads);document.fonts.ready.then(fitHeads)}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);return}
+  if(e.target.closest("[data-home]")){show(DONE?"card":"intro");if(DONE)renderCard();return}
+  if(e.target.closest("[data-back]")){if(cur==="q")prev();else if(cur==="review"){S.i=qs().length-1;save();show("q");renderQ(-1)}else if(cur==="sug"){show("review");renderReview()}else if(cur==="profile"){show("sug")}else show("intro")}
+});
+
+/* ================= Intro ================= */
+{const one=CLUBS.map(c=>crest(c.id,38)).join("");$("#marq").innerHTML=one+one}
+$("#go").onclick=()=>{if(DONE){show("card");renderCard();return}if(status()!=="live"&&!DEMO)return;show("club")};
+
+/* ================= Club ================= */
+function renderClubs(){const d=CD();
+  $("#clubs").innerHTML=CLUBS.map(c=>`<button class="cl${S.club===c.id?" sel":""}" role="radio" aria-checked="${S.club===c.id}" data-c="${c.id}"><span class="ring" style="width:${d}px;height:${d}px">${crest(c.id,d)}</span><span class="nm">${c.n}</span></button>`).join("")+
+   `<button class="cl none${S.club==="none"?" sel":""}" role="radio" aria-checked="${S.club==="none"}" data-c="none"><span class="ring" style="width:${d}px;height:${d}px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg></span><span class="nm">دون نادٍ</span></button>`;
+  $("#cgo").disabled=!S.club}
+$("#clubs").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;tap();S.club=b.dataset.c;if(S.club==="none")delete S.a.q8;save();renderClubs()};
+$("#cgo").onclick=()=>{if(!S.club)return;S.i=0;S.rev=false;save();show("q");renderQ(1)};
+
+/* ================= Axis ================= */
+const act=h=>{$("#qact").innerHTML=h;const p=$("#pv");if(p)p.onclick=prev;const n=$("#nx");if(n)n.onclick=next};
+const PV=`<button class="btn g" id="pv">السابق</button>`;
+function nextLabel(){const last=S.i===qs().length-1;return S.rev?"العودة إلى المراجعة":last?"مراجعة الإجابات":"المحور التالي"}
+const nextBtn=()=>act(`${PV}<button class="btn p" id="nx">${nextLabel()}</button>`);
+function prev(){if(S.i>0){S.i--;save();renderQ(-1)}else show("club")}
+function next(){if(S.rev){S.rev=false;save();show("review");renderReview();return}if(S.i<qs().length-1){S.i++;save();renderQ(1)}else{show("review");renderReview()}}
+function renderQ(dir){
+  const L=qs(),q=L[S.i],n=L.length,mine=S.a[q.id];
+  $("#segs").style.setProperty("--n",n);$("#segs").innerHTML=L.map((x,j)=>`<i class="${j<S.i?"d":j===S.i?"c":""}"></i>`).join("");
+  $("#kick").textContent=`المحور ${S.i+1} من ${n} · ${q.k}`;
+  $("#bg").innerHTML=q.f?`<div class="bg"><b>الخلفية:</b> ${esc(q.f)}<small>المصدر: ${esc(q.s)}</small></div>`:"";
+  $("#qt").textContent=q.t;$("#qv").innerHTML="";$("#qerr").textContent="";
+  for(const el of [$("#qhead"),$("#qwrap")]){el.classList.remove("slideIn","slideBack");void el.offsetWidth;if(dir)el.classList.add("slideIn")}
+  act(`${PV}<button class="btn p" disabled>${nextLabel()}</button>`);
+  const B=$("#qb");
+  if(q.type==="one"||q.type==="multi"){
+    const m=q.type==="multi",sel=arr(mine),keys=Object.keys(q.o).concat(m?["all"]:[]);
+    B.innerHTML=(m?`<p class="hint">يمكنك اختيار أكثر من إجابة</p>`:"")+`<div class="opts${!q.f&&keys.length<=3?" few":""}" role="${m?"group":"radiogroup"}" aria-label="${esc(q.t)}">`+keys.map(k=>
+      `<button class="opt${m?" m":""}${k==="all"?" all":""}${sel.includes(k)?" sel":""}" role="${m?"checkbox":"radio"}" aria-checked="${sel.includes(k)}" data-v="${k}"><span class="fl"></span><span class="mk">${ICK}</span><span class="tx">${k==="all"?"جميع ما سبق":q.o[k][0]}</span><span class="pc num"></span></button>`).join("")+`</div>`;
+    B.querySelector(".opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;tap();m?toggle(q,b.dataset.v):commit(q,b.dataset.v)};
+    if(m){if(S.lk[q.id]&&sel.length){nextBtn();reveal(q)}else multiAct(q)}
+    else if(mine!=null){nextBtn();reveal(q)}
+  }else if(q.type==="rate"){
+    B.innerHTML=`<div class="rate"><div class="val" id="rvw">${mine?`<b class="num">${mine}</b><span>من 10</span>`:`<b class="ph">—</b><span>من 10</span>`}</div><div class="cap" id="rc">${mine?RCAP[mine]:"حرّك المؤشر لاختيار تقييمك"}</div>
+      <input type="range" id="rr" min="1" max="10" step="1" value="${mine||5}" class="${mine?"":"unset"}" aria-label="التقييم من 1 إلى 10"><div class="ticks"><span>1 · ضعيف</span><span>5</span><span>10 · ممتاز</span></div></div>`;
+    const r=$("#rr"),u=()=>{r.classList.remove("unset");r.style.setProperty("--p",(r.value-1)/9*100+"%");$("#rvw").innerHTML=`<b class="num">${r.value}</b><span>من 10</span>`;$("#rc").textContent=RCAP[r.value]};
+    if(mine)u();
+    r.addEventListener("input",()=>{u();tap();if(S.a.q1!=null){S.a.q1=+r.value;save();reveal(q)}else{const b=$("#rok2");b.disabled=false;b.onclick=()=>commit(q,+r.value)}});
+    r.addEventListener("pointerdown",()=>setTimeout(()=>{if(r.classList.contains("unset"))r.dispatchEvent(new Event("input"))},0));
+    if(mine!=null){nextBtn();reveal(q)}else act(`${PV}<button class="btn p" id="rok2" disabled>اعتماد التقييم</button>`);
+  }else if(q.type==="stars"){
+    B.innerHTML=`<div class="rate"><div class="stars" role="radiogroup" aria-label="${esc(q.t)}">`+[1,2,3,4,5].map(k=>`<button class="star${mine>=k?" on":""}" data-v="${k}" role="radio" aria-checked="${mine===k}" aria-label="${k} من 5 · ${SCAP[k]}"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg></button>`).join("")+`</div><div class="scap" id="sc">${mine?SCAP[mine]:"اختر من نجمة إلى خمس نجوم"}</div><div class="sends"><span>غير راضٍ إطلاقاً</span><span>راضٍ جداً</span></div></div>`;
+    B.querySelector(".stars").onclick=e=>{const b=e.target.closest(".star");if(!b)return;tap();const k=+b.dataset.v;B.querySelectorAll(".star").forEach(s=>{s.classList.toggle("on",+s.dataset.v<=k);s.setAttribute("aria-checked",+s.dataset.v===k)});$("#sc").textContent=SCAP[k];commit(q,k)};
+    if(mine!=null){nextBtn();reveal(q)}
+  }else{
+    const d=CD()-8;
+    B.innerHTML=`<div class="cg c14" role="radiogroup" aria-label="${esc(q.t)}">`+CLUBS.map(c=>`<button class="cl${mine===c.id?" sel":""}" role="radio" aria-checked="${mine===c.id}" data-v="${c.id}"><span class="ring" style="width:${d}px;height:${d}px">${crest(c.id,d)}</span><span class="nm">${c.n}</span><span class="pc num"></span></button>`).join("")+`</div>`;
+    B.querySelector(".cg").onclick=e=>{const b=e.target.closest(".cl");if(!b)return;tap();commit(q,b.dataset.v)};
+    if(mine!=null){nextBtn();reveal(q)}
+  }
+  requestAnimationFrame(fitHeads);document.fonts.ready.then(fitHeads);
+}
+function commit(q,v){
+  S.a[q.id]=v;save();
+  if(q.type==="one"||q.type==="club")$("#qb").querySelectorAll("[data-v]").forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle("sel",on);b.setAttribute("aria-checked",on)});
+  nextBtn();reveal(q);
+}
+function toggle(q,k){
+  let s=arr(S.a[q.id]).slice();
+  if(k==="all") s=s.includes("all")?[]:["all"];
+  else{s=s.filter(x=>x!=="all");s=s.includes(k)?s.filter(x=>x!==k):s.concat(k);if(s.length===Object.keys(q.o).length)s=["all"]}
+  S.a[q.id]=s.length?s:undefined;S.lk[q.id]=false;save();
+  $("#qb").querySelectorAll(".opt").forEach(b=>{const on=s.includes(b.dataset.v);b.classList.toggle("sel",on);b.setAttribute("aria-checked",on)});
+  $("#qb .opts").classList.remove("rv");$("#qb").querySelectorAll(".fl").forEach(f=>f.style.width=0);$("#qv").innerHTML="";
+  multiAct(q);
+}
+function multiAct(q){const s=arr(S.a[q.id]);act(`${PV}<button class="btn p" id="mok" ${s.length?"":"disabled"}>اعتماد الاختيار</button>`);
+  $("#mok").onclick=()=>{if(!arr(S.a[q.id]).length)return;S.lk[q.id]=true;save();nextBtn();reveal(q)}}
+async function reveal(q){
+  const mine=S.a[q.id],club=S.club&&S.club!=="none"?S.club:null,cn=club?CLUB[club].n:null;
+  const [A,C]=await Promise.all([res("all"),club?res("club",club):null]);
+  if(JSON.stringify(S.a[q.id])!==JSON.stringify(mine)) return;
+  const V=$("#qv"),B=$("#qb"),P=[],multi=q.type==="multi";
+  const row=(t,v)=>`<div class="vr"><span>${t}</span><b>${v}</b></div>`;
+  const wait=(r,who)=>`<div class="vr w"><span>تظهر نتيجة ${who} عند بلوغ ${CONFIG.MIN_N} مشاركة</span><b style="color:var(--ink3);font-weight:500"><span class="num">${fmt(r?r.n:0)}</span> حتى الآن</b></div>`;
+  const pcs=r=>{const c=add(r.counts,q.id,mine);return multi?pctMulti(q,c,r.n+1):pctOne(c)};
+  const P1=v=>`<span class="num">${v}%</span>`;
+  if(q.type==="one"||multi||q.type==="club"){
+    if(A&&A.counts){const o=pcs(A);
+      B.querySelector(".opts,.cg").classList.add("rv");
+      B.querySelectorAll("[data-v]").forEach(b=>{const p=o[b.dataset.v]||0;b.querySelector(".pc").textContent=p+"%";const f=b.querySelector(".fl");if(f)requestAnimationFrame(()=>f.style.width=p+"%")});
+      if(q.type==="one"){const top=Object.entries(o).sort((x,y)=>y[1]-x[1])[0][0];P.push(row(`${top===mine?"أنت مع الأغلبية":"نسبة من اختاروا إجابتك"} · الجماهير كافة`,P1(o[mine])))}
+      if(q.type==="club")P.push(row(`يتوقعون تتويج ${CLUB[mine].n}`,P1(o[mine])));
+    }else P.push(wait(A,"الجماهير"));
+    if(club&&q.type==="one")P.push(C&&C.counts?row(`جمهور ${cn} اختاروا إجابتك`,P1(pcs(C)[mine])):wait(C,"جمهور "+cn));
+    if(club&&multi){if(C&&C.counts){const o=pcs(C),k=arr(mine)[0];P.push(row(`جمهور ${cn} · ${k==="all"?"جميع ما سبق":q.o[k][1]}`,P1(o[k])))}else P.push(wait(C,"جمهور "+cn))}
+  }else if(q.type==="rate"){
+    P.push(A&&A.counts?row("متوسط تقييم الجماهير",`<span class="num">${avg(add(A.counts,"q1",mine)).toFixed(1)}</span> من 10`):wait(A,"الجماهير"));
+    if(club)P.push(C&&C.counts?row(`متوسط تقييم جمهور ${cn}`,`<span class="num">${avg(add(C.counts,"q1",mine)).toFixed(1)}</span> من 10`):wait(C,"جمهور "+cn));
+  }else{
+    P.push(C&&C.counts?row(`متوسط رضا جمهور ${cn}`,`<span class="num">${avg(add(C.counts,"q8",mine)).toFixed(1)}</span> من 5`):wait(C,"جمهور "+cn));
+  }
+  V.innerHTML=P.join("");
+}
+
+/* ================= Review ================= */
+const IED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+function renderReview(){$("#rvl").innerHTML=qs().map((q,i)=>`<button class="rvr" data-i="${i}"><span class="k">${q.k}</span><span class="v">${esc(ansText(q,S.a[q.id]))}</span>${IED}</button>`).join("")}
+$("#rvl").onclick=e=>{const b=e.target.closest(".rvr");if(!b)return;tap();S.i=+b.dataset.i;S.rev=true;save();show("q");renderQ(1)};
+$("#rok").onclick=()=>{const L=qs(),gap=L.findIndex(q=>q.type==="multi"?!arr(S.a[q.id]).length:S.a[q.id]==null);if(gap>=0){S.i=gap;S.rev=true;save();show("q");renderQ(1);return}show("sug");$("#sug").value=S.sug||"";$("#sgc").textContent=($("#sug").value.length)+" / 200"};
+$("#sug").oninput=e=>{S.sug=e.target.value;save();$("#sgc").textContent=e.target.value.length+" / 200"};
+$("#skip").onclick=()=>{S.sug="";save();show("profile");renderProfile()};
+$("#sgo").onclick=()=>{show("profile");renderProfile()};
+
+/* ================= Profile & submit ================= */
+function renderProfile(){document.querySelectorAll(".chips").forEach(box=>{const f=box.dataset.f;
+  box.innerHTML=PROFILE[f].map(([k,t])=>`<button class="chip${S.p[f]===k?" sel":""}" role="radio" aria-checked="${S.p[f]===k}" data-k="${k}">${t}</button>`).join("");
+  box.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tap();S.p[f]=b.dataset.k;save();$("#perr").textContent="";renderProfile()}})}
+$("#sub").onclick=async()=>{
+  const miss=["age","gender","role"].filter(k=>!S.p[k]);
+  if(miss.length){$("#perr").textContent="يرجى اختيار "+miss.map(k=>({age:"الفئة العمرية",gender:"الجنس",role:"الصفة"})[k]).join(" و");return}
+  const ans={};Q.forEach(q=>ans[q.id]=q.type==="multi"?arr(S.a[q.id]):S.a[q.id]);if(S.club==="none")ans.q8=0;
+  const b=$("#sub");b.setAttribute("aria-busy","true");b.textContent="جارٍ الإرسال…";
+  try{
+    const r=await rpc("sout_submit",{p_device:DEV,p_club:S.club,p_answers:ans,p_age:S.p.age,p_gender:S.p.gender,p_role:S.p.role,p_suggestion:(S.sug||"").trim().slice(0,200)||null});
+    if(!r.ok){$("#perr").textContent=r.reason==="closed"?"الاستطلاع غير متاح حالياً.":"سبق تسجيل مشاركة من هذا الجهاز.";if(r.reason==="already"&&DONE){show("card");renderCard()}return}
+    DONE={n:r.number,club:S.club,a:ans};LS.set("sout4_done",DONE);Object.keys(cache).forEach(k=>delete cache[k]);
+    show("card");renderCard();
+  }catch(e){$("#perr").textContent=/rate/.test(e.message)?"تم بلوغ الحد المسموح من هذه الشبكة. حاول لاحقاً.":"تعذّر الإرسال. تحقق من الاتصال وحاول مرة أخرى."}
+  finally{b.removeAttribute("aria-busy");b.textContent="إرسال المشاركة وإصدار البطاقة"}
+};
+
+/* ================= Card ================= */
+let blob=null;
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function wrap(x,t,maxW){const w=t.split(" "),L=[];let l="";for(const s of w){const tt=l?l+" "+s:s;if(x.measureText(tt).width>maxW&&l){L.push(l);l=s}else l=tt}L.push(l);return L}
+async function renderCard(){
+  if(!DONE)return;
+  $("#clead").textContent=`المشارك رقم ${fmt(DONE.n)}`;
+  await Promise.all([document.fonts.load('700 40px "Readex"'),document.fonts.load('600 40px "Readex"'),document.fonts.load('500 40px "Readex"')]);
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.direction="rtl";x.textBaseline="middle";const F=(w,s)=>`${w} ${s}px "Readex"`;
+  const GOLD="#D7B465",GOLD2="#EBD39A",IVORY="#FFF5E5",MUTED="#8EA3B1";
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0B2C42");g.addColorStop(.3,"#071F2F");g.addColorStop(1,"#04121C");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(215,180,101,.55)";x.lineWidth=2;x.strokeRect(34,34,W-68,H-68);
+  const L=76,R=W-76;let tx=R;
+  if(DONE.club!=="none"){const cl=CLUB[DONE.club],im=await img(`assets/crests/${cl.id}.png`);
+    x.beginPath();x.arc(R-72,160,72,0,7);x.fillStyle="rgba(6,26,39,.7)";x.fill();x.strokeStyle="rgba(215,180,101,.7)";x.lineWidth=2.5;x.stroke();
+    const k=100/232;x.drawImage(im,R-72-cl.w*k/2,160-cl.h*k/2,cl.w*k,cl.h*k);tx=R-174}
+  x.textAlign="right";
+  x.fillStyle=GOLD;x.font=F(500,25);x.fillText("استطلاع رأي جماهير دوري أدنوك للمحترفين · موسم ⁦2026-2027⁩",tx,102);
+  x.fillStyle=IVORY;x.font=F(700,66);x.fillText("صوت المدرج",tx,168);
+  x.fillStyle="#B9C7D0";x.font=F(500,27);x.fillText((DONE.club!=="none"?`مشجع ${CLUB[DONE.club].n}`:"متابع لدوري أدنوك")+`   ·   المشارك رقم ${fmt(DONE.n)}`,tx,234);
+  x.fillStyle=GOLD;x.font=F(600,24);x.fillText("إجاباتي",R,304);
+  x.fillStyle="rgba(215,180,101,.3)";x.fillRect(L,304,R-L-110,1.5);
+  const a=DONE.a,items=Q.filter(q=>!(q.id==="q8"&&DONE.club==="none")).map(q=>({k:q.k,v:q.type==="multi"&&arr(a[q.id]).includes("all")?q.all:ansText(q,a[q.id]),cr:q.type==="club"?a.q10:null,st:q.type==="stars"?a.q8:0}));
+  const gx=18,tw=(R-L-gx)/2,th=146,top=332;
+  for(let i=0;i<items.length;i++){
+    const col=i%2,row=Math.floor(i/2),full=(i===items.length-1&&items.length%2===1);
+    const w=full?R-L:tw,X=full?L:(col===0?R-tw:L),Y=top+row*(th+16);
+    x.fillStyle="rgba(11,36,53,.92)";rr(x,X,Y,w,th,18);x.fill();x.strokeStyle="rgba(215,180,101,.28)";x.lineWidth=1.5;x.stroke();
+    x.fillStyle=GOLD;x.fillRect(X+w-4,Y+24,4,th-48);
+    const it=items[i];x.textAlign="right";
+    x.fillStyle=MUTED;x.font=F(500,22);x.fillText(it.k,X+w-26,Y+38);
+    if(it.st){x.font=F(600,34);let sx=X+w-26;for(let s=1;s<=5;s++){x.fillStyle=s<=it.st?GOLD:"rgba(255,245,229,.15)";x.fillText("★",sx,Y+96);sx-=38}continue}
+    const avail=w-52-(it.cr?64:0);let fs=30;x.font=F(600,fs);let lines=wrap(x,it.v,avail);
+    while(lines.length>2&&fs>22){fs-=1;x.font=F(600,fs);lines=wrap(x,it.v,avail)}
+    x.fillStyle=GOLD2;const base=lines.length===1?Y+94:Y+80;
+    lines.slice(0,2).forEach((l,j)=>x.fillText(l,X+w-26,base+j*(fs+10)));
+    if(it.cr){const cl=CLUB[it.cr],im=await img(`assets/crests/${it.cr}.png`),k=58/232;x.drawImage(im,X+30+29-cl.w*k/2,Y+94-cl.h*k/2,cl.w*k,cl.h*k)}
+  }
+  const logo=await img("assets/logo.webp"),ls=110;x.drawImage(logo,L-6,H-52-ls,ls,ls);
+  x.textAlign="right";x.fillStyle=IVORY;x.font=F(600,27);x.fillText("شارك برأيك",R,H-118);
+  x.fillStyle=GOLD;x.font=F(500,27);x.fillText(CONFIG.SITE,R,H-78);
+  c.toBlob(b=>{blob=b;const im=$("#cimg");im.src=URL.createObjectURL(b);im.classList.remove("hide");$("#cph").classList.add("hide")},"image/png");
+}
+$("#sv").onclick=async()=>{if(!blob)return;const f=new File([blob],"sout-almodarraj.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sout-almodarraj.png";document.body.append(a);a.click();a.remove()};
+$("#sh").onclick=()=>{const t=`شاركت برأيي في «صوت المدرج»، استطلاع رأي جماهير دوري أدنوك للمحترفين لموسم ⁦2026-2027⁩.\n\nشارك برأيك وشاهد النتائج مباشرة:\nhttps://${CONFIG.SITE}\n\n${CONFIG.HANDLE}`;
+  const a=document.createElement("a");a.href="https://x.com/intent/post?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";document.body.append(a);a.click();a.remove()};
+
+/* ================= Results ================= */
+let view="all",dim="club",dimClub=null;
+const DIMS=[["club","النادي"],["age","العمر"],["gender","الجنس"],["role","الصفة"]];
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;document.querySelectorAll(".tab").forEach(z=>{z.classList.toggle("sel",z===t);z.setAttribute("aria-selected",z===t)});renderResults()});
+$("#dims").onclick=e=>{const b=e.target.closest(".dim");if(!b)return;dim=b.dataset.d;renderResults()};
+$("#clubsel").onchange=e=>{dimClub=e.target.value;renderResults()};
+$("#meth").onclick=()=>$("#sheet").classList.remove("hide");
+$("#mclose").onclick=()=>$("#sheet").classList.add("hide");
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")$("#sheet").classList.add("hide")};
+const PG=$("#pager");
+const curSlide=()=>{const pc=PG.getBoundingClientRect(),mid=pc.left+pc.width/2;let best=0,bd=1e9;[...PG.children].forEach((c,j)=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;best=j}});return best};
+PG.addEventListener("scroll",()=>{const i=curSlide();document.querySelectorAll("#dots i").forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true});
+const go=d=>{const i=Math.max(0,Math.min(PG.children.length-1,curSlide()+d));PG.children[i]&&PG.children[i].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})};
+$("#pnext").onclick=()=>go(1);$("#pprev").onclick=()=>go(-1);
+const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dubai"});
+function bars(q,c,n){
+  let rows;
+  if(q.type==="club"){const o=pctOne(c);rows=Object.entries(o).filter(e=>CLUB[e[0]]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,p])=>[CLUB[k].n,p])}
+  else if(q.type==="multi"){const o=pctMulti(q,c,n);rows=Object.keys(q.o).map(k=>[q.o[k][0],o[k]]).concat([["اختاروا «جميع ما سبق»",o.all]])}
+  else{const o=pctOne(c);rows=Object.keys(q.o).map(k=>[q.o[k][0],o[k]||0])}
+  const mx=Math.max(...rows.slice(0,q.type==="multi"?4:9).map(r=>r[1]));
+  return rows.map(([t,p],j)=>`<div class="hb${p===mx&&!(q.type==="multi"&&j===4)?" top":""}"><div class="t"><span>${t}</span><b class="num">${p}%</b></div><div class="k"><i data-w="${p}"></i></div></div>`).join("")+
+   (q.type==="multi"?`<p class="nn">يمكن اختيار أكثر من إجابة، ويُحتسب «جميع ما سبق» ضمن كل إجابة.</p>`:q.type==="club"?`<p class="nn">أعلى خمسة أندية في التوقعات.</p>`:"");
+}
+function dist(c,max){const t=Object.entries(c).filter(e=>+e[0]>0).reduce((a,e)=>a+e[1],0)||1;const p=[];for(let v=1;v<=max;v++)p.push(Math.round((c[v]||0)*100/t));const mx=Math.max(...p)||1;
+  return `<div class="dist" style="--m:${max}">${p.map((x,j)=>`<div><span class="num">${x}%</span><i style="height:${Math.max(3,x/mx*100)}%"></i><em class="num">${j+1}</em></div>`).join("")}</div>`}
+const slide=(q,i,n,inner,ins)=>`<article class="slide" aria-label="المحور ${i+1}"><span class="tp">المحور ${i+1} من ${n} · ${q.k}</span><h4>${q.t}</h4>${ins?`<p class="ins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>${ins}</span></p>`:""}${inner}</article>`;
+const Qt=t=>`«${t}»`;
+function insight(q,c,n){
+  if(q.type==="rate"){const a=avg(c);let mode=1,mx=-1;for(let v=1;v<=10;v++)if((c[v]||0)>mx){mx=c[v]||0;mode=v}return `يقيّم المشاركون الدوري بمتوسط <span class="num">${a.toFixed(1)}</span> من 10، والتقييم الأكثر تكراراً <span class="num">${mode}</span>.`}
+  if(q.type==="stars"){const a=avg(c);return `متوسط الرضا <span class="num">${a.toFixed(1)}</span> من 5، ${a>=3.5?"ويميل إلى الرضا":a<=2.5?"ويميل إلى عدم الرضا":"ويقع قرب الحياد"}.`}
+  if(q.type==="club"){const o=pctOne(c),t=Object.entries(o).filter(e=>CLUB[e[0]]).sort((a,b)=>b[1]-a[1]);if(!t.length)return "";return `${CLUB[t[0][0]].n} الأكثر ترشيحاً للقب بنسبة <span class="num">${t[0][1]}%</span>${t[1]?`، يليه ${CLUB[t[1][0]].n} بنسبة <span class="num">${t[1][1]}%</span>`:""}.`}
+  if(q.type==="multi"){const o=pctMulti(q,c,n),t=Object.keys(q.o).map(k=>[k,o[k]]).sort((a,b)=>b[1]-a[1]);return `${Qt(q.o[t[0][0]][1])} العامل الأبرز بنسبة <span class="num">${t[0][1]}%</span> من المشاركين، يليه ${Qt(q.o[t[1][0]][1])} بنسبة <span class="num">${t[1][1]}%</span>.`}
+  const o=pctOne(c),t=Object.keys(q.o).map(k=>[k,o[k]||0]).sort((a,b)=>b[1]-a[1]),gap=t[0][1]-t[1][1];
+  if(t[0][1]>=50)return `أغلبية المشاركين (<span class="num">${t[0][1]}%</span>) اختاروا ${Qt(q.o[t[0][0]][1])}.`;
+  if(gap<=5)return `الآراء منقسمة بين ${Qt(q.o[t[0][0]][1])} بنسبة <span class="num">${t[0][1]}%</span> و${Qt(q.o[t[1][0]][1])} بنسبة <span class="num">${t[1][1]}%</span>.`;
+  return `تميل الآراء إلى ${Qt(q.o[t[0][0]][1])} بنسبة <span class="num">${t[0][1]}%</span>، بفارق <span class="num">${gap}</span> نقطة عن ${Qt(q.o[t[1][0]][1])}.`;
+}
+function insightX(q,G,dim){
+  const ok=G.filter(g=>g.counts);if(ok.length<2)return "";
+  if(q.type==="rate"){const a=ok.map(g=>[g,avg(g.counts.q1)]).sort((x,y)=>y[1]-x[1]);return `الأعلى تقييماً: <span class="ltr">${SHORT[dim][a[0][0].g]}</span> (<span class="num">${a[0][1].toFixed(1)}</span>)، والأقل: <span class="ltr">${SHORT[dim][a.at(-1)[0].g]}</span> (<span class="num">${a.at(-1)[1].toFixed(1)}</span>).`}
+  if(q.type==="club")return "";
+  let best=null;for(const k of Object.keys(q.o)){const ps=ok.map(g=>{const c=g.counts[q.id]||{};const o=q.type==="multi"?pctMulti(q,c,g.n):pctOne(c);return [g,o[k]||0]}).sort((x,y)=>y[1]-x[1]);const d=ps[0][1]-ps.at(-1)[1];if(!best||d>best.d)best={k,d,hi:ps[0],lo:ps.at(-1)}}
+  if(!best||best.d<8)return "النتائج متقاربة بين الفئات في هذا المحور.";
+  return `أكبر فرق في ${Qt(q.o[best.k][1])}: <span class="ltr">${SHORT[dim][best.hi[0].g]}</span> <span class="num">${best.hi[1]}%</span> مقابل <span class="ltr">${SHORT[dim][best.lo[0].g]}</span> <span class="num">${best.lo[1]}%</span>.`;
+}
+async function renderResults(){
+  tick();
+  $("#cmpctl").classList.toggle("hide",view!=="cmp");
+  $("#dims").innerHTML=DIMS.map(([k,t])=>`<button class="dim${dim===k?" sel":""}" data-d="${k}">${t}</button>`).join("");
+  const sel=$("#clubsel");sel.classList.toggle("hide",!(view==="cmp"&&dim==="club"));
+  if(!dimClub)dimClub=S.club&&S.club!=="none"?S.club:CLUBS[0].id;
+  sel.innerHTML=CLUBS.map(c=>`<option value="${c.id}"${c.id===dimClub?" selected":""}>جمهور ${c.n}</option>`).join("");
+  PG.innerHTML=`<p class="wait">جارٍ تحميل النتائج…</p>`;$("#kseg").textContent="";
+  let html="",list;
+  if(view==="all"||dim==="club"){
+    const r=view==="all"?await res("all",null,true):await res("club",dimClub,true);
+    if(!r){PG.innerHTML=`<p class="wait">تعذّر تحميل النتائج.</p>`;return}
+    $("#kn").textContent=fmt(r.total);$("#ku").textContent=hm(r.updated);
+    if(view==="cmp")$("#kseg").innerHTML=`الفئة: <b class="num">${fmt(r.n)}</b>`;
+    if(!r.counts){PG.innerHTML=`<article class="slide"><p class="wait">تظهر النتائج عند بلوغ ${CONFIG.MIN_N} مشاركة.<br>المشاركات حتى الآن: <b class="num">${fmt(r.n)}</b></p></article>`;$("#dots").innerHTML="";return}
+    list=Q;
+    html=list.map((q,i)=>{const c=r.counts[q.id]||{};
+      if(q.type==="rate")return slide(q,i,list.length,`<div class="big"><b class="num">${avg(c).toFixed(1)}</b><span>من 10 · متوسط التقييم</span></div>${dist(c,10)}<p class="nn">توزيع التقييمات من 1 إلى 10.</p>`,insight(q,c,r.n));
+      if(q.type==="stars")return slide(q,i,list.length,`<div class="big"><b class="num">${avg(c).toFixed(1)}</b><span>من 5 · متوسط الرضا</span></div>${dist(c,5)}<p class="nn">${view==="all"?"المعدل العام لرضا جماهير الأندية كلٌّ عن ناديه. لا تُجرى مقارنة بين الأندية.":"متوسط رضا جمهور "+CLUB[dimClub].n+" عن العمل الإداري لناديه."}</p>`,insight(q,c,r.n));
+      return slide(q,i,list.length,bars(q,c,r.n),insight(q,c,r.n))}).join("");
+  }else{
+    let r;try{r=await rpc("sout_crosstab",{p_dim:dim})}catch(e){r=null}
+    if(!r){PG.innerHTML=`<p class="wait">تعذّر تحميل النتائج.</p>`;return}
+    $("#kn").textContent=fmt(r.total);$("#ku").textContent=hm(r.updated);
+    const G=r.groups,head=`<tr><th></th>${G.map(g=>`<th><span class="ltr">${SHORT[dim][g.g]}</span><br><span class="num">${fmt(g.n)}</span></th>`).join("")}</tr>`;
+    const cell=p=>`<td class="num" style="background:rgba(215,180,101,${(p/100*.85+.05).toFixed(2)});color:${p>50?"#1C1508":"var(--ink)"}">${p}%</td>`;
+    list=Q.filter(q=>q.type!=="stars");
+    html=list.map((q,i)=>{let body;
+      if(q.type==="rate")body=`<tr><td>متوسط التقييم</td>${G.map(g=>g.counts?`<td class="num" style="background:var(--goldbg)">${avg(g.counts.q1).toFixed(1)}</td>`:`<td class="na">—</td>`).join("")}</tr>`;
+      else{let keys;
+        if(q.type==="club"){const t={};G.forEach(g=>g.counts&&Object.entries(g.counts.q10||{}).forEach(([k,v])=>t[k]=(t[k]||0)+v));keys=Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0])}
+        else keys=Object.keys(q.o);
+        body=keys.map(k=>`<tr><td>${q.type==="club"?CLUB[k].n:q.o[k][1]}</td>${G.map(g=>{if(!g.counts)return `<td class="na">—</td>`;const c=g.counts[q.id]||{};const o=q.type==="multi"?pctMulti(q,c,g.n):pctOne(c);return cell(o[k]||0)}).join("")}</tr>`).join("");}
+      return slide(q,i,list.length,`<table class="xt">${head}${body}</table><p class="nn">نسبة كل إجابة داخل كل فئة، وتحت اسم الفئة عدد مشاركيها. «—» لفئة لم تبلغ ${CONFIG.MIN_N} مشاركة.</p>`,insightX(q,G,dim))}).join("");
+  }
+  PG.innerHTML=html;PG.scrollLeft=0;
+  $("#dots").innerHTML=list.map((_,j)=>`<i class="${j?"":"on"}"></i>`).join("");
+  requestAnimationFrame(()=>{document.querySelectorAll("#pager .k i").forEach(i=>i.style.width=i.dataset.w+"%");fitHeads()});
+}
+
+/* ================= Boot ================= */
+if(DEMO)$("#demo").classList.remove("hide");
+renderClubs();
+addEventListener("resize",fitHeads);
+show(location.hash==="#results"?"results":"intro");
+}
+</script>
+</body>
+</html>
